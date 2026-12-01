@@ -84,6 +84,14 @@ fn functions() -> List(RefEntry) {
       "Path(shape, start: Int, end: Int, thickness: Int)",
       "draws a shape between times `start` and `end`, in 1/10 s (end <= start draws it instantly)",
     ),
+    RefEntry(
+      "seg(x1, y1, x2, y2, start, end, thickness) -> Path",
+      "shortcut for one line Path — easiest way to draw a segment",
+    ),
+    RefEntry(
+      "strokes(points, start, gap, thickness) -> List(Path)",
+      "connect consecutive Points into timed Path segments",
+    ),
   ]
 }
 
@@ -105,6 +113,10 @@ fn list_functions() -> List(RefEntry) {
     RefEntry(
       "list.flatten(List(List(a))) -> List(a)",
       "the inner lists, end to end",
+    ),
+    RefEntry(
+      "list.range(from: Int, to: Int) -> List(Int)",
+      "the ints from `from` through `to`, inclusive",
     ),
   ]
 }

@@ -54,7 +54,10 @@ fn builtins() -> Bindings {
     int_cmp(">", fn(x, y) { x > y }),
     int_cmp("<=", fn(x, y) { x <= y }),
     int_cmp(">=", fn(x, y) { x >= y }),
-    ..list.append(constructors(), list_builtins())
+    ..list.append(
+      constructors(),
+      list.append(list_builtins(), drawing_helpers()),
+    )
   ])
 }
 
@@ -167,7 +170,104 @@ fn list_builtins() -> List(#(String, Value)) {
         _ -> expects("list.flatten", "a list of lists")
       }
     }),
+    builtin("list.range", 2, fn(args) {
+      case args {
+        [VInt(from), VInt(to)] -> {
+          let xs = int_range(from, to, [])
+          limits.charge(list.length(xs))
+          Ok(VList(list.map(xs, VInt)))
+        }
+        _ -> expects("list.range", "two ints")
+      }
+    }),
   ]
+}
+
+fn int_range(from: Int, to: Int, acc: List(Int)) -> List(Int) {
+  case from > to {
+    True -> list.reverse(acc)
+    False -> int_range(from + 1, to, [from, ..acc])
+  }
+}
+
+/// Drawing helpers that skip the Path(Line(Point(...), ...), ...) boilerplate.
+fn drawing_helpers() -> List(#(String, Value)) {
+  [
+    // One line segment as a Path, without building Point/Line by hand.
+    builtin("seg", 7, builtin_seg),
+    // Connect consecutive points into timed Path segments.
+    builtin("strokes", 4, builtin_strokes),
+  ]
+}
+
+fn point_value(x: Int, y: Int) -> Value {
+  VData("Point", [VInt(x), VInt(y)])
+}
+
+fn path_line(
+  x1: Int,
+  y1: Int,
+  x2: Int,
+  y2: Int,
+  start: Int,
+  end: Int,
+  thickness: Int,
+) -> Value {
+  let line = VData("Line", [point_value(x1, y1), point_value(x2, y2)])
+  VData("Path", [line, VInt(start), VInt(end), VInt(thickness)])
+}
+
+fn builtin_seg(args: List(Value)) -> Result(Value, EvalError) {
+  case args {
+    [VInt(x1), VInt(y1), VInt(x2), VInt(y2), VInt(t0), VInt(t1), VInt(th)] ->
+      Ok(path_line(x1, y1, x2, y2, t0, t1, th))
+    _ ->
+      expects(
+        "seg",
+        "seven ints: x1, y1, x2, y2, start, end, thickness",
+      )
+  }
+}
+
+fn builtin_strokes(args: List(Value)) -> Result(Value, EvalError) {
+  case args {
+    [VList(points), VInt(start), VInt(gap), VInt(th)] -> {
+      use coords <- result.try(list.try_map(points, point_xy))
+      let paths = connect_points(coords, start, gap, th, [])
+      limits.charge(list.length(paths))
+      Ok(VList(paths))
+    }
+    _ ->
+      expects(
+        "strokes",
+        "a list of Points, start time, time gap, and thickness",
+      )
+  }
+}
+
+fn point_xy(v: Value) -> Result(#(Int, Int), EvalError) {
+  case v {
+    VData("Point", [VInt(x), VInt(y)]) -> Ok(#(x, y))
+    _ -> expects("strokes", "a list of Points")
+  }
+}
+
+fn connect_points(
+  coords: List(#(Int, Int)),
+  start: Int,
+  gap: Int,
+  th: Int,
+  acc: List(Value),
+) -> List(Value) {
+  case coords {
+    [] | [_] -> list.reverse(acc)
+    [#(x1, y1), #(x2, y2), ..rest] -> {
+      let t0 = start
+      let t1 = start + gap
+      let path = path_line(x1, y1, x2, y2, t0, t1, th)
+      connect_points([#(x2, y2), ..rest], t1, gap, th, [path, ..acc])
+    }
+  }
 }
 
 // The type error a built-in reports for arguments of the wrong shape.

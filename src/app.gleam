@@ -30,7 +30,17 @@ const library_key = "library"
 /// localStorage key for the name of the drawing currently open.
 const current_key = "current"
 
-const new_drawing_source = "fn draw(shape_slider: Int) -> List(Path) {\n  []\n}\n"
+const new_drawing_source = "fn draw(shape_slider: Int) -> List(Path) {
+  // Tip: seg(x1, y1, x2, y2, start, end, thickness) draws one line.
+  // strokes([Point(...), ...], start, gap, thickness) connects many points.
+  // list.range(0, n) helps you loop with list.map.
+  let size = 80 + shape_slider
+  [
+    seg(0 - size, 0, size, 0, 0, 8, 3),
+    seg(0, 0 - size, 0, size, 8, 16, 3),
+  ]
+}
+"
 
 /// Your app's public address, once you've deployed it in Problem 13, such as
 /// "https://your-username.github.io/animator/".
@@ -167,6 +177,7 @@ pub fn init(_flags: Nil) -> #(Model, Effect(Msg)) {
 }
 
 /// Load the saved library and current drawing, or fall back to the examples.
+/// Missing built-in examples are merged in so updates show up for old saves.
 fn load_startup() -> #(List(#(String, String)), String, String) {
   case data.storage_get(library_key) {
     Error(_) -> from_examples()
@@ -174,6 +185,7 @@ fn load_startup() -> #(List(#(String, String)), String, String) {
       case parse_library(raw) {
         Error(_) | Ok([]) -> from_examples()
         Ok(drawings) -> {
+          let drawings = merge_examples(drawings)
           let name = case data.storage_get(current_key) {
             Ok(saved) ->
               case list.key_find(drawings, saved) {
@@ -182,11 +194,25 @@ fn load_startup() -> #(List(#(String, String)), String, String) {
               }
             Error(_) -> default_name(drawings)
           }
+          save_state(drawings, name)
           let assert Ok(source) = list.key_find(drawings, name)
           #(drawings, name, source)
         }
       }
   }
+}
+
+/// Add any example drawings that aren't already in the user's library.
+fn merge_examples(
+  drawings: List(#(String, String)),
+) -> List(#(String, String)) {
+  list.fold(examples.all, drawings, fn(acc, example) {
+    let #(name, source) = example
+    case list.key_find(acc, name) {
+      Ok(_) -> acc
+      Error(_) -> list.key_set(acc, name, source)
+    }
+  })
 }
 
 fn from_examples() -> #(List(#(String, String)), String, String) {
