@@ -178,10 +178,10 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   color: #cfe3ff;
   font-family: ui-monospace, Menlo, monospace;
   font-size: 12px;
-  min-width: 2.5rem;
+  min-width: 3.5rem;
 }
 .toolbar-slider {
-  width: 110px;
+  width: 140px;
   accent-color: #89ddff;
 }
 .toolbar select {
@@ -210,12 +210,29 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   padding-left: 8px;
   border-left: 1px solid #2e2e55;
 }
+.toolbar-hint {
+  color: #7f8aa8;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.toolbar-replay {
+  margin-left: 4px;
+  background: #2a2a4a;
+  color: #d4c5a0;
+  border: 1px solid #4a4a8a;
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.toolbar-replay:hover { background: #3a3a5e; }
 
 .stage {
   flex: 1;
   min-height: 0;
   display: flex;
-  align-items: center;
+  /* Stretch so .stage-canvas gets a real height; the canvas uses cqw/cqh. */
+  align-items: stretch;
   justify-content: center;
   gap: 0;
   padding: 12px;
@@ -230,6 +247,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   flex: 1;
   min-width: 0;
   min-height: 0;
+  align-self: stretch;
   display: flex;
   align-items: center;
   justify-content: center;

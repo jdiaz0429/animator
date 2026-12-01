@@ -112,6 +112,7 @@ pub type Msg {
   Swing
   ResetUnlock
   DismissHomerunFinale
+  ReplayDrawing
   Noop
 
   // Layout controls
@@ -137,8 +138,10 @@ pub fn init(_flags: Nil) -> #(Model, Effect(Msg)) {
       current: name,
       drawings: drawings,
       code_open: True,
-      shape_slider: 0,
+      // Mid-range so example drawings look good before any slider move.
+      shape_slider: 50,
       speed: 1.0,
+      // Opt-in: off means the full drawing plays with no unlock gating.
       game_mode: False,
       seconds_unlocked: 0,
       pitch_state: Waiting,
@@ -259,10 +262,11 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
     }
 
     // Shape slider moved: re-run draw with the new value.
-    SetShapeSlider(n) -> #(
-      redraw(Model(..model, shape_slider: n)),
-      effect.none(),
-    )
+    // In game mode the max is the unlocked stage (unlocked/10 of the 0–100 range).
+    SetShapeSlider(n) -> {
+      let n = int.clamp(n, min: 0, max: shape_slider_max(model))
+      #(redraw(Model(..model, shape_slider: n)), effect.none())
+    }
 
     // Speed slider moved: update the animation clock rate.
     SetSpeed(rate) -> {
@@ -270,16 +274,24 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
       #(Model(..model, speed: rate), effect.none())
     }
 
+    // Replay the current drawing from an empty canvas.
+    ReplayDrawing -> {
+      render.reset_clock()
+      #(model, effect.none())
+    }
+
     SetGameMode(True) -> {
       let model =
         redraw(
-          Model(
-            ..model,
-            game_mode: True,
-            pitch_duration_ms: base_pitch_ms,
-            perfect_flash: False,
-            hit_celebrate: False,
-            homerun_finale: model.seconds_unlocked >= 10,
+          clamp_shape_to_unlock(
+            Model(
+              ..model,
+              game_mode: True,
+              pitch_duration_ms: base_pitch_ms,
+              perfect_flash: False,
+              hit_celebrate: False,
+              homerun_finale: model.seconds_unlocked >= 10,
+            ),
           ),
         )
       case model.seconds_unlocked >= 10 {
@@ -290,6 +302,7 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
 
     SetGameMode(False) -> {
       pitch.cancel()
+      // Leaving game mode restores the full drawing and full shape range.
       #(
         redraw(
           Model(
@@ -311,7 +324,10 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
     BumpSeconds(delta) -> {
       let was_full = model.seconds_unlocked >= 10
       let n = int.clamp(model.seconds_unlocked + delta, min: 0, max: 10)
-      let model = redraw(Model(..model, seconds_unlocked: n))
+      let model =
+        redraw(
+          clamp_shape_to_unlock(Model(..model, seconds_unlocked: n)),
+        )
       case n >= 10 {
         True ->
           case was_full {
@@ -388,14 +404,16 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
       pitch.cancel()
       let model =
         redraw(
-          Model(
-            ..model,
-            seconds_unlocked: 0,
-            pitch_duration_ms: base_pitch_ms,
-            perfect_flash: False,
-            hit_celebrate: False,
-            homerun_finale: False,
-            message: "Pitching…",
+          clamp_shape_to_unlock(
+            Model(
+              ..model,
+              seconds_unlocked: 0,
+              pitch_duration_ms: base_pitch_ms,
+              perfect_flash: False,
+              hit_celebrate: False,
+              homerun_finale: False,
+              message: "Pitching…",
+            ),
           ),
         )
       begin_pitch(model)
@@ -438,6 +456,7 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
       case list.key_find(model.drawings, name) {
         Ok(source) -> {
           save_state(model.drawings, name)
+          render.reset_clock()
           #(
             redraw(Model(..model, current: name, source: source)),
             editor.mount(source, SetCode),
@@ -464,6 +483,21 @@ fn begin_pitch(model: Model) -> #(Model, Effect(Msg)) {
       pitch.start(model.pitch_duration_ms, PitchTick, PitchDone),
     )
   }
+}
+
+/// In game mode, shape slider only reaches the unlocked stage (0..unlocked*10).
+fn shape_slider_max(model: Model) -> Int {
+  case model.game_mode {
+    False -> 100
+    True -> int.clamp(model.seconds_unlocked * 10, min: 0, max: 100)
+  }
+}
+
+fn clamp_shape_to_unlock(model: Model) -> Model {
+  Model(
+    ..model,
+    shape_slider: int.min(model.shape_slider, shape_slider_max(model)),
+  )
 }
 
 /// Stop the pitch clock and kick off the anime home-run finale.
@@ -601,8 +635,8 @@ fn redraw(model: Model) -> Model {
   }
 }
 
-/// When game_mode is off, pass paths through. When on, keep only the unlocked
-/// time prefix (by truncating geometry — not just clamping end).
+/// Game mode is optional. Off → full drawing. On → only the unlocked time prefix
+/// (by truncating geometry — not just clamping end).
 fn gate_drawing(paths: List(RenderPath), model: Model) -> List(RenderPath) {
   case model.game_mode {
     False -> paths
@@ -1101,7 +1135,7 @@ fn view_toolbar(model: Model) -> Element(Msg) {
       html.input([
         attr.type_("range"),
         attr.min("0"),
-        attr.max("100"),
+        attr.max(int.to_string(shape_slider_max(model))),
         attr.step("1"),
         attr.value(int.to_string(model.shape_slider)),
         attr.attribute("data-test-id", "shape-slider"),
@@ -1114,7 +1148,11 @@ fn view_toolbar(model: Model) -> Element(Msg) {
         }),
       ]),
       html.span([attr.class("toolbar-value")], [
-        html.text(int.to_string(model.shape_slider)),
+        html.text(
+          int.to_string(model.shape_slider)
+          <> "/"
+          <> int.to_string(shape_slider_max(model)),
+        ),
       ]),
     ]),
     html.div([attr.class("toolbar-group")], [
@@ -1137,6 +1175,14 @@ fn view_toolbar(model: Model) -> Element(Msg) {
       html.span([attr.class("toolbar-value")], [
         html.text(float.to_string(model.speed)),
       ]),
+      html.button(
+        [
+          attr.class("icon-btn toolbar-replay"),
+          attr.attribute("title", "Replay drawing"),
+          event.on_click(ReplayDrawing),
+        ],
+        [html.text("Replay")],
+      ),
     ]),
     html.div([attr.class("toolbar-group toolbar-game")], [
       html.label([attr.class("toolbar-check")], [
@@ -1145,21 +1191,28 @@ fn view_toolbar(model: Model) -> Element(Msg) {
           attr.checked(model.game_mode),
           event.on_check(SetGameMode),
         ]),
-        html.text("Game mode"),
+        html.text("Game mode (optional)"),
       ]),
-      html.div([attr.class("toolbar-unlock")], [
-        html.button(
-          [attr.class("icon-btn"), event.on_click(BumpSeconds(-1))],
-          [html.text("−")],
-        ),
-        html.span([attr.class("toolbar-value")], [
-          html.text(int.to_string(model.seconds_unlocked) <> "/10"),
-        ]),
-        html.button(
-          [attr.class("icon-btn"), event.on_click(BumpSeconds(1))],
-          [html.text("+")],
-        ),
-      ]),
+      case model.game_mode {
+        False ->
+          html.span([attr.class("toolbar-hint")], [
+            html.text("Off = full drawing"),
+          ])
+        True ->
+          html.div([attr.class("toolbar-unlock")], [
+            html.button(
+              [attr.class("icon-btn"), event.on_click(BumpSeconds(-1))],
+              [html.text("−")],
+            ),
+            html.span([attr.class("toolbar-value")], [
+              html.text(int.to_string(model.seconds_unlocked) <> "/10"),
+            ]),
+            html.button(
+              [attr.class("icon-btn"), event.on_click(BumpSeconds(1))],
+              [html.text("+")],
+            ),
+          ])
+      },
     ]),
   ])
 }
