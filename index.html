@@ -10,8 +10,18 @@
 <body>
   <div id="app"></div>
   <script type="module">
-    import { main } from "./app.mjs";
-    main();
+    // Prefer the live gleam build (Gradescope / gleam dig). Fall back to the
+    // published bundle so GitHub Pages keeps working from the repo root.
+    async function boot() {
+      try {
+        const mod = await import("./build/dev/javascript/animator/app.mjs");
+        mod.main();
+      } catch (_) {
+        const mod = await import("./app.mjs");
+        mod.main();
+      }
+    }
+    boot();
   </script>
 </body>
 </html>
