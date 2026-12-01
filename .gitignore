@@ -1,0 +1,15 @@
+# Gleam build output
+/build/
+/.gleam/
+
+# OS / editor
+.DS_Store
+*.swp
+.idea/
+
+# Local env / secrets
+.env
+.env.*
+
+# Course submission bundles (large binaries)
+*.zip
