@@ -2,7 +2,7 @@
 /build/
 /.gleam/
 
-# Local publish helpers (deployed site lives in docs/ / gh-pages)
+# Local publish helpers
 /public/
 /.publish-worktree/
 /.gh-pages-deploy/
