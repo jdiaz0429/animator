@@ -142,16 +142,106 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   overflow: hidden;
   position: relative;
   display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(ellipse at 30% 20%, #15152a 0%, transparent 55%),
+    radial-gradient(ellipse at 80% 80%, #12182a 0%, transparent 50%),
+    #0a0a14;
+}
+
+/* Top control strip */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 18px;
+  padding: 10px 14px;
+  background: rgba(16, 16, 32, 0.92);
+  border-bottom: 1px solid #2e2e55;
+  backdrop-filter: blur(8px);
+  z-index: 6;
+}
+.toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.toolbar-label {
+  color: #8b93b0;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+.toolbar-value {
+  color: #cfe3ff;
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 12px;
+  min-width: 2.5rem;
+}
+.toolbar-slider {
+  width: 110px;
+  accent-color: #89ddff;
+}
+.toolbar select {
+  background: #151528;
+  color: #e8d8b0;
+  border: 1px solid #3a3a5e;
+  border-radius: 6px;
+  padding: 5px 8px;
+  font-size: 13px;
+}
+.toolbar-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #d4c5a0;
+  cursor: pointer;
+  user-select: none;
+}
+.toolbar-unlock {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.toolbar-game {
+  margin-left: auto;
+  padding-left: 8px;
+  border-left: 1px solid #2e2e55;
+}
+
+.stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
   align-items: center;
   justify-content: center;
-  background: #0a0a14;
+  gap: 0;
+  padding: 12px;
+  container-type: size;
+}
+.stage-game {
+  justify-content: space-evenly;
+  align-items: stretch;
+  gap: 16px;
+}
+.stage-canvas {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
   container-type: size;
 }
 
 /* The interpreter's List(Path) (or its error), shown as text before the
    animation pane is built. */
 .output {
-  align-self: stretch;
+  position: absolute;
+  inset: 0;
   margin: 0;
   padding: 16px;
   overflow: auto;
@@ -161,6 +251,8 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   color: #cfe3ff;
   white-space: pre-wrap;
   word-break: break-word;
+  background: rgba(8, 8, 18, 0.92);
+  z-index: 2;
 }
 /* Leave room for the reveal button, which only overlays this pane while the
    code column is hidden. */
@@ -169,7 +261,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
 /* Button that reveals the code column again when it is hidden. */
 .reveal-code {
   position: absolute;
-  top: 12px;
+  top: 56px;
   left: 12px;
   z-index: 10;
 }
@@ -179,50 +271,125 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
 .canvas {
   width: min(100cqw, 100cqh);
   height: min(100cqw, 100cqh);
+  border-radius: 8px;
+  box-shadow: 0 0 0 1px #222244, 0 12px 40px rgba(0, 0, 0, 0.45);
 }
 
 /* ── Game-mode pitch panel ───────────────────────────────────────────────── */
 
 .game-panel {
-  position: absolute;
-  right: 16px;
-  bottom: 16px;
+  position: relative;
+  flex: 0 0 min(280px, 34%);
+  max-width: 300px;
+  align-self: center;
   z-index: 5;
-  width: min(220px, 40%);
-  padding: 10px 12px;
-  background: rgba(10, 10, 20, 0.88);
-  border: 1px solid #4a4a8a;
-  border-radius: 6px;
+  padding: 14px 14px 12px;
+  background: linear-gradient(180deg, rgba(18, 18, 36, 0.96), rgba(10, 10, 22, 0.96));
+  border: 1px solid #3d3d70;
+  border-radius: 12px;
   color: #d4c5a0;
   cursor: pointer;
   outline: none;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
 }
 .game-panel:focus {
   border-color: #89ddff;
+  box-shadow: 0 0 0 2px rgba(137, 221, 255, 0.25), 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+.game-panel-header {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 8px;
+}
+.game-title {
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #e8d8b0;
+}
+.game-hint {
+  font-size: 11px;
+  color: #7f8aa8;
 }
 
 .game-unlocked {
   font-size: 12px;
   text-align: center;
   color: #89ddff;
-  margin-bottom: 4px;
+  margin-bottom: 6px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(137, 221, 255, 0.08);
 }
 
 .game-message {
-  font-size: 13px;
-  margin-bottom: 6px;
-  min-height: 1.2em;
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  min-height: 1.3em;
   text-align: center;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
+  color: #fff;
 }
 
 .game-scoreboard {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
   gap: 6px;
-  font-size: 11px;
-  color: #a8b4c8;
+  margin-bottom: 10px;
+}
+.stat {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid #2a2a4a;
+  border-radius: 8px;
+  padding: 6px 4px;
+  text-align: center;
+}
+.stat-label {
+  display: block;
+  font-size: 10px;
+  color: #8b93b0;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.stat-value {
+  display: block;
+  margin-top: 2px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #e8eefc;
+}
+
+.zone-legend {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
   margin-bottom: 8px;
+}
+.zone-pill {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+.zone-miss {
+  color: #ffd0d7;
+  background: rgba(255, 41, 72, 0.25);
+  border: 1px solid rgba(255, 41, 72, 0.55);
+}
+.zone-good {
+  color: #d8ffe6;
+  background: rgba(34, 197, 94, 0.22);
+  border: 1px solid rgba(34, 197, 94, 0.55);
+}
+.zone-perfect {
+  color: #ebffe3;
+  background: rgba(57, 255, 20, 0.18);
+  border: 1px solid #39ff14;
+  box-shadow: 0 0 10px rgba(57, 255, 20, 0.35);
 }
 
 .game-full-unlock {
@@ -241,26 +408,415 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   background: #2a2a4a;
   color: #d4c5a0;
   border: 1px solid #4a4a8a;
-  border-radius: 4px;
-  padding: 4px 10px;
+  border-radius: 6px;
+  padding: 5px 12px;
   font-size: 12px;
 }
 .game-reset-btn:hover { background: #3a3a5e; }
 
 .game-panel-perfect {
   animation: perfect-flash 0.45s ease-out;
-  box-shadow: 0 0 18px rgba(255, 220, 80, 0.55);
+  box-shadow: 0 0 22px rgba(57, 255, 20, 0.45);
 }
 
 @keyframes perfect-flash {
-  0% { background: rgba(80, 60, 10, 0.95); transform: scale(1.04); }
-  100% { background: rgba(10, 10, 20, 0.88); transform: scale(1); }
+  0% { background: rgba(30, 70, 20, 0.95); transform: scale(1.03); }
+  100% {
+    background: linear-gradient(180deg, rgba(18, 18, 36, 0.96), rgba(10, 10, 22, 0.96));
+    transform: scale(1);
+  }
 }
 
 .pitch-svg {
   display: block;
   width: 100%;
   height: auto;
+  border-radius: 8px;
+  background: radial-gradient(circle at 50% 12%, #2a5a3a, #0c1018 72%);
+  overflow: hidden;
+}
+
+.swing-cue {
+  text-align: center;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  padding: 8px 10px;
+  margin-bottom: 8px;
+  border-radius: 8px;
+  animation: cue-pulse 0.45s ease-in-out infinite alternate;
+}
+.swing-cue-good {
+  color: #d8ffe6;
+  background: rgba(34, 197, 94, 0.28);
+  border: 2px solid #22c55e;
+}
+.swing-cue-perfect {
+  color: #ebffe3;
+  background: rgba(57, 255, 20, 0.22);
+  border: 2px solid #39ff14;
+  box-shadow: 0 0 18px rgba(57, 255, 20, 0.45);
+}
+@keyframes cue-pulse {
+  from { transform: scale(1); }
+  to { transform: scale(1.04); }
+}
+
+.hit-celebration {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  border-radius: 12px;
+  overflow: hidden;
+  animation: celebrate-fade 1.6s forwards;
+}
+.hit-celebration-burst {
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(circle at 20% 30%, rgba(253, 181, 21, 0.55), transparent 35%),
+    radial-gradient(circle at 80% 25%, rgba(57, 255, 20, 0.4), transparent 30%),
+    radial-gradient(circle at 50% 80%, rgba(255, 41, 72, 0.35), transparent 40%),
+    radial-gradient(circle at 40% 50%, rgba(255, 255, 255, 0.2), transparent 45%);
+  animation: celebrate-burst 1.6s ease-out forwards;
+}
+.hit-celebration-text {
+  position: relative;
+  z-index: 1;
+  font-size: clamp(1.4rem, 4vw, 2.2rem);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow:
+    0 0 12px #39ff14,
+    3px 0 #fdb515,
+    -3px 0 #003262;
+  animation: celebrate-slam 0.7s cubic-bezier(0.2, 1.4, 0.3, 1) forwards;
+}
+.hit-celebration-sub {
+  position: relative;
+  z-index: 1;
+  margin-top: 8px;
+  font-size: 1rem;
+  font-weight: 800;
+  color: #fdb515;
+  letter-spacing: 0.14em;
+  text-shadow: 0 0 10px rgba(253, 181, 21, 0.7);
+}
+@keyframes celebrate-slam {
+  0% { transform: scale(3.2) rotate(-6deg); opacity: 0; }
+  55% { transform: scale(0.95) rotate(2deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+@keyframes celebrate-burst {
+  0% { opacity: 0; transform: scale(0.6); }
+  30% { opacity: 1; }
+  100% { opacity: 0.35; transform: scale(1.15); }
+}
+@keyframes celebrate-fade {
+  0%, 70% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swing-cue,
+  .hit-celebration-text,
+  .hit-celebration-burst,
+  .hit-celebration {
+    animation: none;
+  }
+}
+
+/* ── Home-run finale (anime clean) ────────────────────────────────────────── */
+
+.homerun-finale {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #02040c;
+  overflow: hidden;
+  pointer-events: none;
+  /* Motions ~3.1s, hold ~3s, fade out, then Gleam removes the overlay. */
+  animation:
+    homerun-stage-in 0.25s ease-out forwards,
+    homerun-stage-out 0.55s ease-in 5.55s forwards;
+}
+@keyframes homerun-stage-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes homerun-stage-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+.homerun-flash {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+  animation: homerun-flash 0.55s cubic-bezier(0.2, 0.9, 0.2, 1) forwards;
+}
+@keyframes homerun-flash {
+  0% { opacity: 0; }
+  12% { opacity: 1; }
+  35% { opacity: 0.85; }
+  100% { opacity: 0; }
+}
+
+.homerun-speedlines {
+  position: absolute;
+  inset: -30%;
+  pointer-events: none;
+  background:
+    repeating-conic-gradient(from 0deg at 50% 62%,
+      transparent 0deg 6deg,
+      rgba(255, 255, 255, 0.16) 6deg 7deg);
+  opacity: 0;
+  mix-blend-mode: screen;
+  animation: homerun-speedlines 1.1s ease-out 0.05s forwards;
+}
+@keyframes homerun-speedlines {
+  0% { opacity: 0; transform: scale(0.7); }
+  25% { opacity: 0.95; }
+  100% { opacity: 0; transform: scale(1.45); }
+}
+
+.homerun-impact-ring {
+  position: absolute;
+  left: 50%;
+  top: 62%;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border: 3px solid #fdb515;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  animation: homerun-ring 0.7s cubic-bezier(0.15, 0.85, 0.25, 1) 0.08s forwards;
+}
+@keyframes homerun-ring {
+  0% { opacity: 0; transform: scale(0.2); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: scale(8); }
+}
+
+.homerun-scene {
+  position: relative;
+  z-index: 2;
+  width: min(420px, 88vw);
+  height: auto;
+  max-height: 72vh;
+  overflow: visible;
+  filter: drop-shadow(0 0 24px rgba(253, 181, 21, 0.18));
+}
+
+.homerun-stars {
+  animation: homerun-stars-twinkle 2.8s ease-in-out 0.8s infinite alternate;
+}
+@keyframes homerun-stars-twinkle {
+  from { opacity: 0.55; }
+  to { opacity: 1; }
+}
+
+.homerun-earth {
+  transform-origin: 200px 720px;
+  transform: translateY(180px);
+  opacity: 0;
+  animation: homerun-earth-rise 1.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.9s forwards;
+}
+@keyframes homerun-earth-rise {
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.homerun-stadium {
+  transform-origin: 200px 560px;
+  animation: homerun-stadium-out 1.2s cubic-bezier(0.4, 0, 0.2, 1) 0.55s forwards;
+}
+@keyframes homerun-stadium-out {
+  0% { opacity: 1; transform: scale(1) translateY(0); }
+  100% { opacity: 0; transform: scale(0.35) translateY(80px); }
+}
+
+.homerun-impact-star {
+  transform-origin: 200px 468px;
+  opacity: 0;
+  animation: homerun-star-pop 0.55s cubic-bezier(0.2, 1.5, 0.3, 1) 0.05s forwards;
+}
+@keyframes homerun-star-pop {
+  0% { opacity: 0; transform: scale(0.2) rotate(-20deg); }
+  40% { opacity: 1; transform: scale(1.35) rotate(8deg); }
+  100% { opacity: 0; transform: scale(1.8) rotate(0deg); }
+}
+
+.homerun-ball-trail,
+.homerun-ball-trail-core {
+  stroke-dasharray: 700;
+  stroke-dashoffset: 700;
+  animation: homerun-trail 1.7s cubic-bezier(0.2, 0.75, 0.2, 1) 0.32s forwards;
+}
+@keyframes homerun-trail {
+  to { stroke-dashoffset: 0; }
+}
+
+.homerun-ball {
+  transform-origin: 200px 450px;
+  animation: homerun-ball-fly 2.5s cubic-bezier(0.18, 0.82, 0.2, 1) 0.28s forwards;
+}
+@keyframes homerun-ball-fly {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  35% { transform: translate(-55px, -150px) scale(0.85); }
+  65% { transform: translate(-80px, -300px) scale(0.5); }
+  85% { transform: translate(10px, -390px) scale(0.35); }
+  100% { transform: translate(70px, -420px) scale(0.28); opacity: 1; }
+}
+
+.homerun-bear {
+  transform-origin: 210px 450px;
+  animation: homerun-bear-launch 2.7s cubic-bezier(0.2, 0.8, 0.15, 1) 0.4s forwards;
+}
+@keyframes homerun-bear-launch {
+  0% { transform: translate(0, 0) rotate(-8deg) scale(1); }
+  18% { transform: translate(-10px, -20px) rotate(-55deg) scale(1.05); }
+  40% { transform: translate(-50px, -160px) rotate(-20deg) scale(0.9); }
+  70% { transform: translate(-70px, -310px) rotate(25deg) scale(0.55); }
+  100% { transform: translate(55px, -400px) rotate(50deg) scale(0.38); }
+}
+
+.homerun-bear-ribbon {
+  opacity: 0;
+  animation: homerun-ribbon 1.4s ease-out 0.7s forwards;
+}
+@keyframes homerun-ribbon {
+  0% { opacity: 0; }
+  30% { opacity: 0.9; }
+  100% { opacity: 0.15; }
+}
+
+.homerun-orbit {
+  transform-origin: 200px 250px;
+  animation: homerun-orbit-in 1.2s ease-out 1.8s forwards;
+}
+@keyframes homerun-orbit-in {
+  from { opacity: 0; transform: scale(0.6) rotate(-12deg); }
+  to { opacity: 0.85; transform: scale(1) rotate(0deg); }
+}
+
+.homerun-titles {
+  position: relative;
+  z-index: 3;
+  margin-top: -28px;
+  text-align: center;
+  pointer-events: none;
+}
+.homerun-title-main,
+.homerun-title-sub,
+.homerun-title-cal {
+  font-family: Impact, Haettenschweiler, "Arial Black", sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  line-height: 1;
+  opacity: 0;
+}
+.homerun-title-main {
+  font-size: clamp(2.6rem, 10vw, 5.5rem);
+  color: #fff;
+  text-shadow:
+    0 0 18px rgba(253, 181, 21, 0.7),
+    4px 0 #003262,
+    -4px 0 #fdb515;
+  animation: homerun-title-slam 0.7s cubic-bezier(0.15, 1.4, 0.3, 1) 1.1s forwards;
+}
+.homerun-title-sub {
+  margin-top: 10px;
+  font-size: clamp(1.4rem, 5vw, 2.4rem);
+  color: #fdb515;
+  text-shadow:
+    0 0 14px rgba(253, 181, 21, 0.65),
+    2px 0 #003262;
+  animation: homerun-title-slam 0.7s cubic-bezier(0.15, 1.4, 0.3, 1) 1.45s forwards;
+}
+.homerun-title-cal {
+  margin-top: 14px;
+  font-size: clamp(1rem, 3.5vw, 1.5rem);
+  color: #89ddff;
+  letter-spacing: 0.28em;
+  text-shadow: 0 0 12px rgba(137, 221, 255, 0.55);
+  animation: homerun-title-slam 0.65s cubic-bezier(0.15, 1.4, 0.3, 1) 1.85s forwards;
+}
+@keyframes homerun-title-slam {
+  0% { opacity: 0; transform: scale(3.4) rotate(-8deg); filter: blur(6px); }
+  60% { opacity: 1; transform: scale(0.94) rotate(2deg); filter: blur(0); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); filter: blur(0); }
+}
+
+.homerun-dismiss {
+  position: relative;
+  z-index: 4;
+  margin-top: 28px;
+  pointer-events: auto;
+  cursor: pointer;
+  opacity: 0;
+  border: 1px solid #fdb515;
+  background: rgba(0, 50, 98, 0.85);
+  color: #fdb515;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 10px 18px;
+  border-radius: 999px;
+  animation: homerun-btn-in 0.45s ease-out 2.6s forwards;
+}
+.homerun-dismiss:hover {
+  background: #003262;
+  box-shadow: 0 0 18px rgba(253, 181, 21, 0.35);
+}
+@keyframes homerun-btn-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .homerun-flash,
+  .homerun-speedlines,
+  .homerun-impact-ring,
+  .homerun-stars,
+  .homerun-earth,
+  .homerun-stadium,
+  .homerun-impact-star,
+  .homerun-ball-trail,
+  .homerun-ball-trail-core,
+  .homerun-ball,
+  .homerun-bear,
+  .homerun-bear-ribbon,
+  .homerun-orbit,
+  .homerun-title-main,
+  .homerun-title-sub,
+  .homerun-title-cal,
+  .homerun-dismiss {
+    animation: none !important;
+  }
+  .homerun-earth,
+  .homerun-title-main,
+  .homerun-title-sub,
+  .homerun-title-cal,
+  .homerun-dismiss,
+  .homerun-orbit {
+    opacity: 1;
+  }
+  .homerun-stadium {
+    opacity: 0.25;
+  }
 }
 
 /* ── Game mode "BATTER UP" flash (UCN-style) ──────────────────────────────── */
