@@ -1,20 +1,21 @@
 Describe your extension(s) here before implementing them.
 I call this baseball reveal mode.
 
-So baseball reveal mode turns the Animator into a timing game. When "Game mode" is switched on, the animation is hidden and the only way to see more of it is to hit baseballs. THe drawing is split into 10 equal chuncks of its total duration, and every successful hit unlocks one more chuck. Ten hits rebeal th entire animation. With Game mode off, the app behaves exactly like the original, so nothing about normal drawing, saving, or the sliders changes. 
+Baseball reveal mode turns the Animator into a timing game. When "Game mode" is switched on, the animation is hidden and the only way to see more of it is to hit baseballs. The drawing is split into 10 equal chunks of its total duration, and every successful hit unlocks one more chunk. Ten hits reveal the entire animation. With Game mode off, the app behaves exactly like the original, so nothing about normal drawing, saving, or the sliders changes.
 
 How to use it.
 
-1. Write or select any draw function and turn on "Game mode" in the control panel. 
-2. Batter UP!
-3. A putcher throws a ball to the plate in the game panel. click the panel or press space while it is focused to swing. A swing in the hit zone counts as a hit and unlocks one more tenth of the animation. A swing too early or too late is a miss and unlocks nothing.
-5. Counter shows how many of the 10 chunks are unlocked, and the animation canvas displays only that prt of the drawing.
+1. Write or select any draw function and turn on "Game mode" in the control panel.
+2. A BATTER UP overlay flashes, then a pitcher throws a ball to the plate in the game panel.
+3. Click the panel or press space while it is focused to swing. A swing in the neon green hit zone counts as a hit and unlocks one more tenth of the animation. A swing too early or too late is a miss and unlocks nothing.
+4. The counter shows how many of the 10 chunks are unlocked, and the animation canvas displays only that part of the drawing.
 
-How the reveal works
+How the reveal works.
 Each path has a start and end time. Given a cutoff equal to the drawing's total duration times (unlocked / 10), paths that finish before the cutoff are shown in full, paths that start after it are removed, and a path that straddles the cutoff is truncated along its length so that it stops exactly where it would have been at that moment, rather than being squeezed into a shorter time. At 10 unlocked, the result is identical to the normal drawing. The result is sent to render.set_drawing on every code edit, slider change, and hit, so the speed slider, including reverse, still works in game mode.
 
-Game features
+Game features.
 - Pitch speed increases after each hit, down to a minimum pitch time.
-- Timing quality: a swing in the center of the zone is PERFECT, near the edges is good. Two perfects in a row (a streak) unlock an extra chunk.
+- Timing quality: a swing in the center of the zone is PERFECT; near the edges is good. Two perfects in a row unlock an extra chunk.
 - A scoreboard tracks hits, misses, and best streak.
-- When all 10 chunks are unlocked, a full animation unlocked message appears with a Reset button that locks the drawing again and restarts the pitches.
+- POV is behind the plate (umpire camera), with a Cal Berkeley stadium backdrop and a Golden Bear batter in a Cal jersey.
+- When all 10 chunks are unlocked, pitching stops and an anime-style HOME RUN INTO ORBIT finale plays, then the full animation stays unlocked with a Reset option.
